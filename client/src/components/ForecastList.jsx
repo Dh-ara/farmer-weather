@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { assessDay } from "../utils/favorable";
 
 const formatDate = (date) =>
   new Date(`${date}T00:00:00`).toLocaleDateString("en-GB", {
@@ -12,6 +13,8 @@ function ForecastCard({ day, units, saved, onSave }) {
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+
+  const { favorable, issues } = assessDay(day);
 
   const handleSave = async () => {
     setSaving(true);
@@ -44,7 +47,18 @@ function ForecastCard({ day, units, saved, onSave }) {
         saved ? "ring-2 ring-green-500" : ""
       }`}
     >
-      <p className="font-semibold text-gray-800">{formatDate(day.date)}</p>
+      <div className="flex items-start justify-between gap-2">
+        <p className="font-semibold text-gray-800">{formatDate(day.date)}</p>
+        {favorable ? (
+          <span className="text-xs font-semibold bg-green-100 text-green-700 rounded-full px-2 py-1">
+            Favorable
+          </span>
+        ) : (
+          <span className="text-xs bg-gray-100 text-gray-600 rounded-full px-2 py-1">
+            {issues.join(", ")}
+          </span>
+        )}
+      </div>
       <p className="text-sm text-gray-600">{day.description}</p>
 
       <p className="mt-2 text-lg font-bold text-green-700">
@@ -115,10 +129,20 @@ function ForecastCard({ day, units, saved, onSave }) {
 export default function ForecastList({ weather, savedDates, onSave }) {
   const { daily, units } = weather;
   const savedSet = new Set(savedDates.map((d) => d.date));
+  const favorableCount = daily.filter((d) => assessDay(d).favorable).length;
 
   return (
     <div>
       <h2 className="font-semibold text-green-700 mb-2">7-day forecast</h2>
+
+      <p className="mb-3 text-sm bg-white rounded-lg shadow p-3 text-gray-700">
+        {favorableCount === 0
+          ? "No favorable days this week (low rain, light wind, moderate temperature)."
+          : `${favorableCount} favorable ${
+              favorableCount === 1 ? "day" : "days"
+            } this week (low rain, light wind, moderate temperature).`}
+      </p>
+
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {daily.map((day) => (
           <ForecastCard
