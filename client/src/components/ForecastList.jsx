@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { assessDay } from "../utils/favorable";
+import { weatherIcon, rainChanceStyle } from "../utils/weatherIcons";
 
 const formatDate = (date) =>
   new Date(`${date}T00:00:00`).toLocaleDateString("en-GB", {
@@ -43,7 +44,7 @@ function ForecastCard({ day, units, saved, onSave }) {
 
   return (
     <div
-      className={`bg-white rounded-xl shadow p-4 ${
+      className={`bg-white rounded-xl shadow p-4 transition hover:shadow-md ${
         saved ? "ring-2 ring-green-500" : ""
       }`}
     >
@@ -54,29 +55,42 @@ function ForecastCard({ day, units, saved, onSave }) {
             Favorable
           </span>
         ) : (
-          <span className="text-xs bg-gray-100 text-gray-600 rounded-full px-2 py-1">
+          <span className="text-xs bg-gray-100 text-gray-600 rounded-full px-2 py-1 text-right">
             {issues.join(", ")}
           </span>
         )}
       </div>
-      <p className="text-sm text-gray-600">{day.description}</p>
 
-      <p className="mt-2 text-lg font-bold text-green-700">
-        {day.tempMax}
-        {units.temperature}
-        <span className="text-gray-500 font-normal">
-          {" "}
-          / {day.tempMin}
-          {units.temperature}
+      <div className="mt-2 flex items-center gap-3">
+        <span className="text-4xl" aria-hidden="true">
+          {weatherIcon(day.description)}
         </span>
-      </p>
+        <div>
+          <p className="text-lg font-bold text-green-700">
+            {day.tempMax}
+            {units.temperature}
+            <span className="text-gray-500 font-normal">
+              {" "}
+              / {day.tempMin}
+              {units.temperature}
+            </span>
+          </p>
+          <p className="text-sm text-gray-600">{day.description}</p>
+        </div>
+      </div>
 
-      <div className="mt-2 text-sm text-gray-600 space-y-1">
-        <p>Rain chance: {day.rainChance}%</p>
-        <p>Humidity: {day.humidity}%</p>
-        <p>
-          Wind: {day.windSpeed} {units.windSpeed}
-        </p>
+      <div className="mt-3 flex flex-wrap gap-2 text-xs">
+        <span
+          className={`rounded-full px-2 py-1 ${rainChanceStyle(day.rainChance)}`}
+        >
+          🌧️ Rain {day.rainChance}%
+        </span>
+        <span className="rounded-full px-2 py-1 bg-gray-100 text-gray-700">
+          💧 {day.humidity}%
+        </span>
+        <span className="rounded-full px-2 py-1 bg-gray-100 text-gray-700">
+          💨 {day.windSpeed} {units.windSpeed}
+        </span>
       </div>
 
       <div className="mt-3">

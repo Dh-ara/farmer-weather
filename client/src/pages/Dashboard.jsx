@@ -78,20 +78,27 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-green-50 p-4 sm:p-6">
-      <div className="max-w-5xl mx-auto space-y-4">
-        <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-green-700">
-            Welcome, {user.name}
+    <div className="min-h-screen bg-green-50">
+      <header className="bg-white shadow-sm sticky top-0 z-10">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+          <h1 className="text-xl font-bold text-green-700">
+            🌾 Farmer Weather
           </h1>
-          <button
-            onClick={logout}
-            className="bg-white border rounded px-3 py-1 hover:bg-gray-100"
-          >
-            Log out
-          </button>
+          <div className="flex items-center gap-3">
+            <span className="hidden sm:inline text-sm text-gray-600">
+              {user.name}
+            </span>
+            <button
+              onClick={logout}
+              className="border rounded px-3 py-1 text-sm hover:bg-gray-100"
+            >
+              Log out
+            </button>
+          </div>
         </div>
+      </header>
 
+      <main className="max-w-5xl mx-auto p-4 sm:p-6 space-y-4">
         <LocationForm onSaved={handleLocationSaved} />
 
         {!hasLocation && (
@@ -125,7 +132,7 @@ export default function Dashboard() {
             onSave={handleSaveDate}
           />
         )}
-      </div>
+      </main>
     </div>
   );
 }
