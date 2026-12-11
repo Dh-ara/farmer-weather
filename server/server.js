@@ -6,7 +6,12 @@ const connectDB = require("./config/db");
 connectDB();
 const app = express();
 
-app.use(cors());
+const allowedOrigins = [
+  "http://localhost:5173",
+  process.env.CLIENT_URL && process.env.CLIENT_URL.replace(/\/$/, ""),
+].filter(Boolean);
+
+app.use(cors({ origin: allowedOrigins }));
 app.use(express.json());
 
 app.get("/", (req, res) => res.send("API running"));
