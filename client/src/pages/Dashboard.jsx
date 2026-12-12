@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import api from "../api";
+import { fetchForecast } from "../weather";
 import Logo from "../components/Logo";
 import LocationForm from "../components/LocationForm";
 import CurrentWeather from "../components/CurrentWeather";
@@ -20,6 +21,7 @@ export default function Dashboard() {
 
   const lat = user.farmLocation?.lat;
   const lon = user.farmLocation?.lon;
+  const city = user.farmLocation?.city;
   const hasLocation = lat != null && lon != null;
 
   useEffect(() => {
@@ -29,16 +31,13 @@ export default function Dashboard() {
     setLoading(true);
     setError("");
 
-    api
-      .get("/weather")
-      .then((res) => {
-        if (!cancelled) setWeather(res.data);
+    fetchForecast({ lat, lon, city })
+      .then((data) => {
+        if (!cancelled) setWeather(data);
       })
-      .catch((err) => {
+      .catch(() => {
         if (!cancelled) {
-          setError(
-            err.response?.data?.message || "Could not load weather forecast"
-          );
+          setError("Weather service unavailable. Please try again later.");
         }
       })
       .finally(() => {
@@ -48,7 +47,7 @@ export default function Dashboard() {
     return () => {
       cancelled = true;
     };
-  }, [lat, lon, hasLocation]);
+  }, [lat, lon, city, hasLocation]);
 
   useEffect(() => {
     api
